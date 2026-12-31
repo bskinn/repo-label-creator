@@ -52,6 +52,16 @@ def get_args():
 def main():
     args = get_args()
 
+    try:
+        apply_labels(args)
+    except rq.Timeout:
+        raise SystemExit(
+            f"GitHub request timed out while processing {args[PRS_REPO]}. "
+            "Check the repository's labels before trying again."
+        ) from None
+
+
+def apply_labels(args):
     repo = args[PRS_REPO]
 
     gh_token = os.environ.get("GITHUB_PAT")
